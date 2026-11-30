@@ -1,0 +1,1699 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PawTrack OS | Plataforma Comercial de Telemetría & IA Canina</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-void: #07090e;
+            --bg-panel: #0d1119;
+            --bg-surface: #131924;
+            --border-line: #1f2837;
+            --border-bright: #303e54;
+            --text-primary: #f1f5f9;
+            --text-secondary: #8a97ad;
+            --brand-coral: #e06d53;
+            --signal-cyan: #38bdf8;
+            --signal-emerald: #10b981;
+            --signal-amber: #f59e0b;
+            --signal-red: #ef4444;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background-color: var(--bg-void);
+            background-image: radial-gradient(rgba(56, 189, 248, 0.035) 1px, transparent 0);
+            background-size: 22px 22px;
+            color: var(--text-primary);
+            font-family: 'Inter', system-ui, sans-serif;
+            padding: 14px 18px;
+            min-height: 100vh;
+        }
+
+        .mono { font-family: 'JetBrains Mono', monospace; }
+
+        /* CABECERA COMERCIAL + NAVEGACIÓN DE VISTAS */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--bg-panel);
+            border: 1px solid var(--border-line);
+            border-left: 4px solid var(--brand-coral);
+            border-radius: 8px;
+            padding: 10px 18px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .brand-wrap { display: flex; align-items: center; gap: 12px; }
+        .logo-box {
+            width: 38px; height: 38px;
+            background: rgba(224, 109, 83, 0.14);
+            border: 1px solid rgba(224, 109, 83, 0.45);
+            border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .brand-title { display: flex; align-items: center; gap: 9px; }
+        .brand-title h1 { font-size: 1.15rem; font-weight: 800; letter-spacing: 0.8px; }
+        .version-pill {
+            font-size: 0.68rem;
+            padding: 2px 7px;
+            border-radius: 4px;
+            background: rgba(224, 109, 83, 0.18);
+            color: #f8a593;
+            border: 1px solid rgba(224, 109, 83, 0.4);
+        }
+        .brand-sub { font-size: 0.74rem; color: var(--text-secondary); margin-top: 2px; }
+
+        /* PESTAÑAS DE NAVEGACIÓN */
+        .nav-tabs {
+            display: flex;
+            background: #080b11;
+            border: 1px solid var(--border-line);
+            border-radius: 7px;
+            padding: 3px;
+            gap: 4px;
+        }
+        .tab-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            padding: 6px 13px;
+            border-radius: 5px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.18s;
+        }
+        .tab-btn:hover { color: var(--text-primary); background: rgba(255, 255, 255, 0.04); }
+        .tab-btn.tab-active {
+            background: var(--brand-coral);
+            color: #ffffff;
+            box-shadow: 0 2px 8px rgba(224, 109, 83, 0.35);
+        }
+
+        .hw-strip { display: flex; gap: 8px; flex-wrap: wrap; }
+        .hw-node {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-line);
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-size: 0.73rem;
+            color: var(--text-secondary);
+        }
+        .hw-node strong { color: var(--text-primary); }
+
+        .view-section { display: none; }
+        .view-section.view-active { display: block; }
+
+        /* PIPELINE EN VIVO */
+        .pipeline-bar {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+        @media (max-width: 900px) { .pipeline-bar { grid-template-columns: repeat(2, 1fr); } }
+
+        .pipe-step {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-line);
+            border-radius: 6px;
+            padding: 7px 11px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.75rem;
+        }
+        .pipe-step.active-step { border-color: rgba(56, 189, 248, 0.45); }
+        .pipe-step.alert-step { border-color: var(--signal-red); background: rgba(239, 68, 68, 0.1); }
+        .pipe-num { color: var(--brand-coral); font-weight: 700; margin-right: 5px; }
+        .pipe-dot {
+            width: 7px; height: 7px; border-radius: 50%;
+            background: var(--signal-emerald);
+            box-shadow: 0 0 8px var(--signal-emerald);
+        }
+
+        /* BARRA DE CONTROLES */
+        .toolbar {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        button.ctrl-btn {
+            background: var(--bg-surface);
+            color: var(--text-primary);
+            border: 1px solid var(--border-bright);
+            padding: 6px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.75rem;
+            font-weight: 600;
+            transition: all 0.15s;
+        }
+        button.ctrl-btn:hover { border-color: var(--signal-cyan); background: #1a2332; }
+        button.ctrl-btn.btn-active { background: var(--brand-coral); color: #fff; border-color: var(--brand-coral); }
+        button.ctrl-btn.btn-danger { border-color: rgba(239, 68, 68, 0.45); color: #fca5a5; }
+        button.ctrl-btn.btn-danger.mode-on { background: var(--signal-red); color: #fff; border-color: var(--signal-red); }
+        button.ctrl-btn.btn-success { border-color: rgba(16, 185, 129, 0.45); color: #6ee7b7; }
+        button.ctrl-btn.btn-success.mode-on { background: var(--signal-emerald); color: #04130d; border-color: var(--signal-emerald); }
+        button.ctrl-btn.btn-warn-on { background: rgba(245, 158, 11, 0.22); border-color: var(--signal-amber); color: #fde68a; }
+        button.ctrl-btn.btn-pause-on { background: #38bdf8; color: #04101d; border-color: #38bdf8; }
+
+        .speed-group {
+            display: inline-flex;
+            background: var(--bg-panel);
+            border: 1px solid var(--border-bright);
+            border-radius: 6px;
+            overflow: hidden;
+        }
+        .speed-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            padding: 6px 8px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .speed-btn.spd-on { background: #1e293b; color: var(--signal-cyan); }
+
+        /* PANELES */
+        .panel {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-line);
+            border-radius: 8px;
+            padding: 14px;
+            position: relative;
+        }
+        .panel::before {
+            content: "";
+            position: absolute;
+            top: -1px; left: -1px;
+            width: 9px; height: 9px;
+            border-top: 2px solid var(--brand-coral);
+            border-left: 2px solid var(--brand-coral);
+            border-top-left-radius: 8px;
+        }
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            padding-bottom: 7px;
+            border-bottom: 1px solid var(--border-line);
+            gap: 8px;
+        }
+        .panel-title {
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.9px;
+            color: var(--text-secondary);
+        }
+
+        /* GRID VISTA 1: CONSOLA EN VIVO */
+        .grid-main {
+            display: grid;
+            grid-template-columns: 1.24fr 1fr;
+            gap: 14px;
+            margin-bottom: 14px;
+        }
+        @media (max-width: 1080px) { .grid-main { grid-template-columns: 1fr; } }
+
+        .radar-container { display: flex; flex-direction: column; align-items: center; }
+        canvas#radarCanvas {
+            background: #05080f;
+            border: 1px solid var(--border-bright);
+            border-radius: 6px;
+            cursor: crosshair;
+            max-width: 100%;
+        }
+
+        .legend-strip {
+            display: flex;
+            gap: 12px;
+            margin-top: 8px;
+            flex-wrap: wrap;
+            justify-content: center;
+            font-size: 0.71rem;
+            color: var(--text-secondary);
+        }
+        .leg-pill { display: flex; align-items: center; gap: 5px; }
+        .leg-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+        .status-strip {
+            margin-top: 9px;
+            width: 100%;
+            padding: 9px 12px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-align: center;
+            background: rgba(56, 189, 248, 0.08);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            color: #bae6fd;
+        }
+        .status-strip.ok-patio { background: rgba(16, 185, 129, 0.12); border-color: rgba(16, 185, 129, 0.45); color: #6ee7b7; }
+        .status-strip.warn-casa { background: rgba(245, 158, 11, 0.14); border-color: rgba(245, 158, 11, 0.45); color: #fde68a; }
+        .status-strip.alert-casa {
+            background: rgba(239, 68, 68, 0.22);
+            border-color: var(--signal-red);
+            color: #fecaca;
+            animation: alertFlash 0.65s infinite alternate;
+        }
+        @keyframes alertFlash {
+            from { box-shadow: 0 0 4px rgba(239, 68, 68, 0.25); }
+            to { box-shadow: 0 0 18px rgba(239, 68, 68, 0.75); }
+        }
+
+        .right-col { display: flex; flex-direction: column; gap: 12px; }
+
+        .prob-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-line);
+            border-radius: 8px;
+            padding: 12px;
+        }
+        .prob-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 8px;
+        }
+        .prob-big { font-size: 2.15rem; font-weight: 800; line-height: 1; color: var(--signal-cyan); }
+        .bar-track {
+            height: 11px;
+            background: #060910;
+            border-radius: 4px;
+            border: 1px solid var(--border-bright);
+            position: relative;
+            overflow: hidden;
+        }
+        .bar-fill {
+            height: 100%;
+            width: 42%;
+            background: linear-gradient(90deg, #10b981 0%, #f59e0b 68%, #ef4444 85%);
+            transition: width 0.28s ease;
+        }
+        .bar-cut {
+            position: absolute;
+            left: 80%;
+            top: 0; bottom: 0;
+            width: 2px;
+            background: #ffffff;
+        }
+
+        .seq-steps {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+            margin-top: 9px;
+        }
+        .seq-item {
+            background: #0a0e16;
+            border: 1px solid var(--border-line);
+            border-radius: 5px;
+            padding: 5px 6px;
+            font-size: 0.69rem;
+            color: var(--text-secondary);
+            text-align: center;
+        }
+        .seq-item.seq-on {
+            border-color: var(--signal-amber);
+            color: #fde68a;
+            background: rgba(245, 158, 11, 0.12);
+            font-weight: 600;
+        }
+
+        .chips-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 9px; }
+        .weight-chip {
+            font-size: 0.7rem;
+            padding: 2px 7px;
+            border-radius: 4px;
+            background: rgba(56, 189, 248, 0.1);
+            border: 1px solid rgba(56, 189, 248, 0.25);
+            color: #bae6fd;
+        }
+
+        /* GEMELO DIGITAL OLED + VIBRADOR */
+        .hw-twin-grid {
+            display: grid;
+            grid-template-columns: 1.32fr 1fr;
+            gap: 10px;
+            align-items: center;
+        }
+        .oled-pcb {
+            background: #0b263d;
+            border: 2px solid #1b4970;
+            border-radius: 8px;
+            padding: 8px 10px;
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.6);
+        }
+        .oled-pins {
+            display: flex;
+            justify-content: space-around;
+            font-size: 0.58rem;
+            color: #93c5fd;
+            margin-bottom: 4px;
+        }
+        .oled-screen {
+            background: #02050a;
+            border: 2px solid #1e293b;
+            border-radius: 4px;
+            padding: 7px 9px;
+            color: #38bdf8;
+            font-size: 0.71rem;
+            line-height: 1.42;
+            text-shadow: 0 0 5px rgba(56, 189, 248, 0.45);
+        }
+
+        .actuator-box {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-line);
+            border-radius: 8px;
+            padding: 10px;
+            text-align: center;
+        }
+        .coin-motor {
+            width: 40px; height: 40px;
+            border-radius: 50%;
+            margin: 0 auto 6px auto;
+            background: radial-gradient(circle at 35% 35%, #cbd5e1, #475569);
+            border: 2px solid #94a3b8;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.62rem; font-weight: 800; color: #0f172a;
+        }
+        .coin-motor.vibrating {
+            border-color: var(--signal-red);
+            box-shadow: 0 0 16px rgba(239, 68, 68, 0.85);
+            animation: motorShake 0.1s infinite;
+        }
+        @keyframes motorShake {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            25% { transform: translate(-2px, 1px) rotate(-4deg); }
+            50% { transform: translate(2px, -1px) rotate(4deg); }
+            75% { transform: translate(-1px, -2px) rotate(-2deg); }
+            100% { transform: translate(1px, 2px) rotate(2deg); }
+        }
+
+        canvas#imuChart {
+            width: 100%;
+            height: 145px;
+            background: #05080f;
+            border-radius: 6px;
+            border: 1px solid var(--border-line);
+        }
+
+        /* SECCIÓN INFERIOR EN CONSOLA */
+        .grid-bottom {
+            display: grid;
+            grid-template-columns: 1.05fr 2fr;
+            gap: 14px;
+        }
+        @media (max-width: 1080px) { .grid-bottom { grid-template-columns: 1fr; } }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 5px 0;
+            border-bottom: 1px solid var(--border-line);
+            font-size: 0.78rem;
+        }
+        .cm-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+            margin-top: 9px;
+        }
+        .cm-cell {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-line);
+            border-radius: 5px;
+            padding: 6px 8px;
+            text-align: center;
+        }
+        .cm-cell span { display: block; font-size: 0.65rem; color: var(--text-secondary); }
+        .cm-cell strong { font-size: 0.9rem; }
+
+        table { width: 100%; border-collapse: collapse; font-size: 0.75rem; }
+        th, td { text-align: left; padding: 7px 6px; border-bottom: 1px solid var(--border-line); }
+        th { color: var(--text-secondary); font-weight: 600; font-size: 0.69rem; text-transform: uppercase; }
+
+        .fb-btn {
+            padding: 2px 6px;
+            font-size: 0.69rem;
+            border-radius: 4px;
+            margin-right: 2px;
+            background: var(--bg-surface);
+            color: var(--text-primary);
+            border: 1px solid var(--border-bright);
+            cursor: pointer;
+        }
+        .fb-yes-active { background: rgba(16, 185, 129, 0.25); border-color: var(--signal-emerald); color: #6ee7b7; }
+        .fb-no-active { background: rgba(239, 68, 68, 0.25); border-color: var(--signal-red); color: #fca5a5; }
+
+        /* VISTA 2: ANALÍTICA & INTELIGENCIA DE DATOS */
+        .kpi-banner {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+        @media (max-width: 900px) { .kpi-banner { grid-template-columns: repeat(2, 1fr); } }
+
+        .kpi-card {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-line);
+            border-radius: 8px;
+            padding: 14px;
+        }
+        .kpi-card label { font-size: 0.73rem; color: var(--text-secondary); display: block; margin-bottom: 4px; }
+        .kpi-card .val { font-size: 1.65rem; font-weight: 800; }
+        .kpi-card .sub { font-size: 0.7rem; color: var(--text-secondary); margin-top: 3px; }
+
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 14px;
+            margin-bottom: 14px;
+        }
+        @media (max-width: 1000px) { .analytics-grid { grid-template-columns: 1fr; } }
+
+        canvas#hourlyChart {
+            width: 100%;
+            height: 210px;
+            background: #05080f;
+            border-radius: 6px;
+            border: 1px solid var(--border-line);
+        }
+
+        .weight-bar-row {
+            margin-bottom: 10px;
+        }
+        .weight-bar-lbl {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.76rem;
+            margin-bottom: 4px;
+        }
+        .weight-bar-bg {
+            height: 8px;
+            background: #060910;
+            border-radius: 4px;
+            overflow: hidden;
+            border: 1px solid var(--border-line);
+        }
+        .weight-bar-in {
+            height: 100%;
+            background: var(--signal-cyan);
+            transition: width 0.3s ease;
+        }
+
+        /* VISTA 3: CONFIGURACIÓN COMERCIAL DEL COLLAR */
+        .settings-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+        @media (max-width: 900px) { .settings-grid { grid-template-columns: 1fr; } }
+
+        .form-group { margin-bottom: 14px; }
+        .form-group label {
+            display: block;
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+        .form-control {
+            width: 100%;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-bright);
+            color: var(--text-primary);
+            padding: 9px 12px;
+            border-radius: 6px;
+            font-size: 0.84rem;
+        }
+        input[type="range"] { width: 100%; accent-color: var(--brand-coral); }
+
+        .toast {
+            position: fixed;
+            bottom: 18px;
+            right: 18px;
+            background: #131b29;
+            border: 1px solid var(--signal-cyan);
+            color: #e0f2fe;
+            padding: 9px 15px;
+            border-radius: 6px;
+            font-size: 0.78rem;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s;
+            z-index: 999;
+        }
+        .toast.show { opacity: 1; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="brand-wrap">
+        <div class="logo-box">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#e06d53" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="14" r="4"/>
+                <circle cx="6.5" cy="9" r="1.5"/>
+                <circle cx="10" cy="6.5" r="1.5"/>
+                <circle cx="14" cy="6.5" r="1.5"/>
+                <circle cx="17.5" cy="9" r="1.5"/>
+                <path d="M4 4a11 11 0 0 1 16 0"/>
+            </svg>
+        </div>
+        <div>
+            <div class="brand-title">
+                <h1>PAWTRACK OS</h1>
+                <span class="version-pill mono" id="petBadgeHeader">MASCOTA: MAX</span>
+            </div>
+            <div class="brand-sub">Collar Educativo Inteligente &bull; Telemetría IoT, Geocerca CAD & Aprendizaje Conductual</div>
+        </div>
+    </div>
+
+    <!-- NAVEGACIÓN DE PRODUCTO -->
+    <nav class="nav-tabs">
+        <button class="tab-btn tab-active" id="tabBtn-consola" onclick="cambiarVista('consola')">Consola en Vivo</button>
+        <button class="tab-btn" id="tabBtn-analitica" onclick="cambiarVista('analitica')">Analítica & Datos SQL</button>
+        <button class="tab-btn" id="tabBtn-config" onclick="cambiarVista('config')">Ajustes del Collar</button>
+    </nav>
+
+    <div class="hw-strip mono">
+        <div class="hw-node">LOC: <strong id="gpsStatus" style="color:#10b981;">NEO-6M FIX</strong></div>
+        <div class="hw-node">BAT: <strong id="batStatus">94% (~6.9h)</strong></div>
+    </div>
+</header>
+
+<!-- ===================================================================== -->
+<!-- VISTA 1: CONSOLA EN VIVO                                              -->
+<!-- ===================================================================== -->
+<div id="view-consola" class="view-section view-active">
+
+    <div class="pipeline-bar mono">
+        <div class="pipe-step active-step">
+            <span><span class="pipe-num">01</span>SENSORES: <strong id="pipeLoc">GPS + IMU</strong></span>
+            <div class="pipe-dot"></div>
+        </div>
+        <div class="pipe-step active-step">
+            <span><span class="pipe-num">02</span>ACTIVIDAD: <strong id="pipeAct">WALKING</strong></span>
+            <div class="pipe-dot"></div>
+        </div>
+        <div class="pipe-step active-step">
+            <span><span class="pipe-num">03</span>INFERENCIA: <strong id="pipeProb">50%</strong></span>
+            <div class="pipe-dot"></div>
+        </div>
+        <div class="pipe-step" id="pipeDecBox">
+            <span><span class="pipe-num">04</span>DECISIÓN: <strong id="pipeDec">MONITOREO</strong></span>
+            <div class="pipe-dot"></div>
+        </div>
+    </div>
+
+    <div class="toolbar">
+        <button id="btn-auto" class="ctrl-btn btn-active" onclick="cambiarModo('auto')">Automático</button>
+        <button id="btn-casa_alerta" class="ctrl-btn btn-danger" onclick="cambiarModo('casa_alerta')">Necesidad en Casa</button>
+        <button id="btn-patio_ok" class="ctrl-btn btn-success" onclick="cambiarModo('patio_ok')">Necesidad en Patio</button>
+        <button id="btn-gps_perdido" class="ctrl-btn" onclick="cambiarModo('gps_perdido')">Pérdida GPS (DR)</button>
+        <button id="btnHeatmap" class="ctrl-btn" onclick="toggleHeatmap()">Mapa Calor (14d): OFF</button>
+        <button id="btnAudio" class="ctrl-btn" onclick="toggleAudio()">Buzzer: OFF</button>
+
+        <div class="speed-group mono" title="Velocidad de simulación">
+            <button class="speed-btn spd-on" id="spd-1" onclick="setVelocidad(1)">1x</button>
+            <button class="speed-btn" id="spd-2" onclick="setVelocidad(2)">2x</button>
+            <button class="speed-btn" id="spd-5" onclick="setVelocidad(5)">5x</button>
+        </div>
+
+        <button id="btnPause" class="ctrl-btn" onclick="togglePausa()">⏸ Pausar</button>
+        <button class="ctrl-btn" onclick="cambiarModo('reset')">↺ Reiniciar</button>
+        <button class="ctrl-btn" onclick="toggleFullscreen()">⛶</button>
+        <a href="/api/exportar_csv" style="margin-left:auto;"><button class="ctrl-btn">Exportar CSV</button></a>
+    </div>
+
+    <div class="grid-main">
+        <!-- RADAR CAD -->
+        <div class="panel radar-container">
+            <div class="panel-header" style="width: 100%;">
+                <span class="panel-title">Plano CAD & Geocerca Rectangular</span>
+                <span id="roomHeaderBadge" class="mono" style="font-size:0.74rem; color:#10b981; font-weight:700;">PATIO ESTE</span>
+                <span id="coordText" class="mono" style="font-size:0.73rem; color:var(--signal-cyan);">20.967400, -89.623700</span>
+            </div>
+
+            <canvas id="radarCanvas" width="560" height="435"></canvas>
+
+            <div class="legend-strip mono">
+                <div class="leg-pill"><span class="leg-dot" style="background:#38bdf8;"></span> Normal en Casa</div>
+                <div class="leg-pill"><span class="leg-dot" style="background:#10b981;"></span> Patio Permitido</div>
+                <div class="leg-pill"><span class="leg-dot" style="background:#f59e0b;"></span> Giros Olfativos</div>
+                <div class="leg-pill"><span class="leg-dot" style="background:#ef4444;"></span> Alerta Activa</div>
+                <div class="leg-pill" style="color:#cbd5e1;">&bull; Clic en plano para guiar</div>
+            </div>
+
+            <div class="status-strip" id="alertBanner">
+                MONITOREO ACTIVO &mdash; Desplazamiento cotidiano sin patrón fisiológico
+            </div>
+        </div>
+
+        <!-- COLUMNA DERECHA -->
+        <div class="right-col">
+            <div class="panel">
+                <div class="panel-header">
+                    <span class="panel-title">Modelo Probabilístico (Umbral = <span id="lblUmbral">80%</span>)</span>
+                    <span id="zonePill" class="mono" style="font-size:0.74rem; font-weight:700; color:#10b981;">PATIO PERMITIDO</span>
+                </div>
+
+                <div class="prob-card">
+                    <div class="prob-top">
+                        <div>
+                            <div style="font-size:0.72rem; color:var(--text-secondary);">Probabilidad Estimada (P)</div>
+                            <div class="prob-big mono" id="probText">50%</div>
+                        </div>
+                        <div style="text-align:right;" class="mono">
+                            <div style="font-size:0.7rem; color:var(--text-secondary);">Dist. a Puerta Patio</div>
+                            <div style="font-size:1.1rem; font-weight:700;" id="distText">0.00 m</div>
+                        </div>
+                    </div>
+
+                    <div class="bar-track">
+                        <div class="bar-fill" id="probFill"></div>
+                        <div class="bar-cut" id="barCutLine"></div>
+                    </div>
+
+                    <div class="seq-steps mono">
+                        <div class="seq-item" id="seq1">1. Ubicación Interior</div>
+                        <div class="seq-item" id="seq2">2. Giros Gyro-Z (&gt;1.2)</div>
+                        <div class="seq-item" id="seq3">3. Detención Postural</div>
+                    </div>
+
+                    <div class="chips-row mono" id="chipsDesglose"></div>
+                </div>
+            </div>
+
+            <!-- GEMELO DIGITAL OLED 0.96" + VIBRADOR -->
+            <div class="panel">
+                <div class="panel-header">
+                    <span class="panel-title">Gemelo Digital del Collar (Hardware)</span>
+                    <span class="mono" id="currentDraw" style="font-size:0.71rem; color:var(--text-secondary);">68 mA &bull; 4.15V</span>
+                </div>
+                <div class="hw-twin-grid">
+                    <div class="oled-pcb">
+                        <div class="oled-pins mono">
+                            <span>GND</span><span>VCC</span><span>SCL:22</span><span>SDA:21</span>
+                        </div>
+                        <div class="oled-screen mono" id="oledScreen">
+                            PET: MAX | BAT: 94%<br>
+                            Room: PATIO ESTE<br>
+                            Act: WALKING (0.3m/s)<br>
+                            Prob: 50% [INSIDE]
+                        </div>
+                    </div>
+                    <div class="actuator-box">
+                        <div class="coin-motor" id="coinMotor">3V</div>
+                        <div style="font-size:0.74rem; font-weight:700;" id="motorLabel">Vibrador: REPOSO</div>
+                        <div style="font-size:0.68rem; color:var(--text-secondary); margin-top:2px;" id="motorSubLabel">Pulso 1.5s &bull; No aversivo</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TELEMETRÍA IMU -->
+            <div class="panel">
+                <div class="panel-header">
+                    <span class="panel-title">Señales Inerciales MPU6050 (5 Hz)</span>
+                    <span class="mono" style="font-size:0.72rem;"><span style="color:#38bdf8;" id="accelText">1.05g</span> | <span style="color:#f59e0b;" id="gyroText">0.20rad/s</span></span>
+                </div>
+                <canvas id="imuChart" width="520" height="145"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- VALIDACIÓN + BITÁCORA SQLITE -->
+    <div class="grid-bottom">
+        <div class="panel">
+            <div class="panel-header">
+                <span class="panel-title">Validación & Matriz 2×2</span>
+                <button class="ctrl-btn" style="padding:3px 8px; font-size:0.7rem;" onclick="recalibrarModelo()">↻ Recalibrar</button>
+            </div>
+            <div class="stat-row"><span>Registros SQLite:</span><strong class="mono" id="mMuestras">2,520</strong></div>
+            <div class="stat-row"><span>Exactitud (Accuracy):</span><strong class="mono" id="mAcc" style="color:var(--signal-emerald);">--</strong></div>
+            <div class="stat-row"><span>Precisión (Precision):</span><strong class="mono" id="mPrec" style="color:var(--brand-coral);">--</strong></div>
+            <div class="cm-grid mono">
+                <div class="cm-cell"><span>Verdaderos Pos. (VP)</span><strong id="cmVp" style="color:#10b981;">--</strong></div>
+                <div class="cm-cell"><span>Falsos Pos. (FP)</span><strong id="cmFp" style="color:#f59e0b;">--</strong></div>
+                <div class="cm-cell"><span>Falsos Neg. (FN)</span><strong id="cmFn" style="color:#ef4444;">--</strong></div>
+                <div class="cm-cell"><span>Verdaderos Neg. (VN)</span><strong id="cmVn" style="color:#38bdf8;">--</strong></div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-header">
+                <span class="panel-title">Bitácora SQLite & Etiquetado en Vivo (Peso 15x al Recalibrar)</span>
+                <span class="mono" style="font-size:0.7rem; color:var(--text-secondary);">pawtrack.db</span>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Hora</th>
+                        <th>Ubicación</th>
+                        <th>Act.</th>
+                        <th>Prob.</th>
+                        <th>Actuador</th>
+                        <th>Confirmación</th>
+                    </tr>
+                </thead>
+                <tbody id="tablaEventos"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- ===================================================================== -->
+<!-- VISTA 2: ANALÍTICA & INGENIERÍA DE DATOS SQL                          -->
+<!-- ===================================================================== -->
+<div id="view-analitica" class="view-section">
+    <div class="kpi-banner">
+        <div class="kpi-card">
+            <label>ÉXITO DE ENTRENAMIENTO (PATIO)</label>
+            <div class="val mono" style="color:var(--signal-emerald);" id="kpiExitoPatio">--%</div>
+            <div class="sub">Evacuaciones correctas en zona permitida</div>
+        </div>
+        <div class="kpi-card">
+            <label>VOLUMEN DATASET (SQLITE WAL)</label>
+            <div class="val mono" style="color:var(--signal-cyan);" id="kpiTotalRows">2,520</div>
+            <div class="sub">Historial de 14 días + telemetría en vivo</div>
+        </div>
+        <div class="kpi-card">
+            <label>PRECISIÓN DEL CLASIFICADOR</label>
+            <div class="val mono" style="color:var(--brand-coral);" id="kpiPrecision">--%</div>
+            <div class="sub">Regresión Logística calibrada</div>
+        </div>
+        <div class="kpi-card">
+            <label>AUTONOMÍA ESTIMADA COLLAR</label>
+            <div class="val mono" style="color:var(--signal-amber);" id="kpiAutonomia">6.9 hrs</div>
+            <div class="sub">Batería Li-Po 3.7V / 500 mAh</div>
+        </div>
+    </div>
+
+    <div class="analytics-grid">
+        <div class="panel">
+            <div class="panel-header">
+                <span class="panel-title">Distribución Circadiana de Necesidades Fisiológicas (07:00 - 23:00)</span>
+                <span class="mono" style="font-size:0.72rem; color:var(--text-secondary);">GROUP BY hora</span>
+            </div>
+            <canvas id="hourlyChart" width="540" height="210"></canvas>
+        </div>
+
+        <div class="panel">
+            <div class="panel-header">
+                <span class="panel-title">Pesos Calibrados del Modelo Probabilístico</span>
+                <button class="ctrl-btn" style="padding:3px 9px; font-size:0.72rem;" onclick="recalibrarModelo()">↻ Recalibrar con Feedback</button>
+            </div>
+            <div id="pesosContainer" style="margin-top:6px;"></div>
+        </div>
+    </div>
+
+    <div class="analytics-grid">
+        <div class="panel">
+            <div class="panel-header">
+                <span class="panel-title">Agregación Espacial por Habitación (SQL Spatial Mapping)</span>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Zona / Habitación</th>
+                        <th>Muestras</th>
+                        <th>Eventos Reales</th>
+                        <th>Alertas Emitidas</th>
+                    </tr>
+                </thead>
+                <tbody id="tablaHabitaciones"></tbody>
+            </table>
+        </div>
+
+        <div class="panel">
+            <div class="panel-header">
+                <span class="panel-title">Firma Cinemática por Actividad & Esquema SQLite</span>
+            </div>
+            <table style="margin-bottom:12px;">
+                <thead>
+                    <tr>
+                        <th>Actividad IMU</th>
+                        <th>Registros</th>
+                        <th>Gyro-Z Prom.</th>
+                        <th>Velocidad Prom.</th>
+                    </tr>
+                </thead>
+                <tbody id="tablaActividades"></tbody>
+            </table>
+            <div class="mono" style="font-size:0.7rem; color:var(--text-secondary); background:#070a10; padding:8px 10px; border-radius:6px; border:1px solid var(--border-line);" id="schemaBox">
+                CREATE TABLE eventos (...)
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ===================================================================== -->
+<!-- VISTA 3: CONFIGURACIÓN COMERCIAL DEL COLLAR                           -->
+<!-- ===================================================================== -->
+<div id="view-config" class="view-section">
+    <div class="settings-grid">
+        <div class="panel">
+            <div class="panel-header">
+                <span class="panel-title">Perfil de la Mascota & Entrenamiento</span>
+            </div>
+            <div class="form-group">
+                <label>Nombre de la Mascota (Se sincroniza con la pantalla OLED del collar)</label>
+                <input type="text" id="cfgNombre" class="form-control" value="Max" maxlength="20">
+            </div>
+            <div class="form-group">
+                <label>Raza / Etapa de Desarrollo</label>
+                <input type="text" id="cfgRaza" class="form-control" value="Mestizo (4 meses)" maxlength="30">
+            </div>
+            <div class="form-group">
+                <label>Modo de Respuesta Educativa (Bienestar Animal)</label>
+                <select id="cfgModoActuador" class="form-control">
+                    <option value="VIBRACION + BUZZER">Vibración Suave + Tono Buzzer (Recomendado)</option>
+                    <option value="SOLO VIBRACIÓN">Solo Vibración Táctil (Perros sensibles al sonido)</option>
+                    <option value="SOLO MONITOREO">Solo Monitoreo Silencioso (Recolección de datos)</option>
+                </select>
+            </div>
+            <button class="ctrl-btn btn-active" onclick="guardarConfiguracionCollar()">Guardar y Sincronizar con Collar</button>
+        </div>
+
+        <div class="panel">
+            <div class="panel-header">
+                <span class="panel-title">Calibración de Sensibilidad & Actuador</span>
+            </div>
+            <div class="form-group">
+                <label>Umbral de Decisión Probabilística: <strong id="cfgUmbralVal" class="mono" style="color:var(--brand-coral);">80%</strong></label>
+                <input type="range" id="cfgUmbral" min="65" max="95" step="1" value="80" oninput="document.getElementById('cfgUmbralVal').textContent = this.value + '%'">
+                <div style="font-size:0.72rem; color:var(--text-secondary); margin-top:4px;">
+                    Valores más bajos (70%) anticipan más rápido; valores altos (85%) reducen falsos positivos.
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Duración del Pulso Educativo: <strong id="cfgPulsoVal" class="mono" style="color:var(--signal-cyan);">1.5 s</strong></label>
+                <input type="range" id="cfgPulso" min="0.5" max="3.0" step="0.5" value="1.5" oninput="document.getElementById('cfgPulsoVal').textContent = parseFloat(this.value).toFixed(1) + ' s'">
+                <div style="font-size:0.72rem; color:var(--text-secondary); margin-top:4px;">
+                    Estímulo táctil breve para interrumpir la postura e invitar al cachorro hacia el patio.
+                </div>
+            </div>
+            <button class="ctrl-btn btn-active" onclick="guardarConfiguracionCollar()">Aplicar Parámetros en Tiempo Real</button>
+        </div>
+    </div>
+</div>
+
+<div class="toast mono" id="toastBox"></div>
+
+<script>
+    const radarCanvas = document.getElementById("radarCanvas");
+    const rCtx = radarCanvas.getContext("2d");
+    const imuCanvas = document.getElementById("imuChart");
+    const iCtx = imuCanvas.getContext("2d");
+    const hourlyCanvas = document.getElementById("hourlyChart");
+    const hCtx = hourlyCanvas.getContext("2d");
+
+    let geoConfig = {
+        casa_half_w: 5.5,
+        casa_half_h: 4.5,
+        lote_half_w: 12.0,
+        lote_half_h: 10.0,
+        puerta_x: 5.5,
+        puerta_y: 0.0,
+        puerta_half_ancho: 0.95
+    };
+
+    let estadoActual = null;
+    let pausado = false;
+    let velocidadMult = 1;
+    let scanPosX = 0;
+    let pulsoFase = 0;
+    let mostrarHeatmap = false;
+    let puntosHeatmap = [];
+    let audioHabilitado = false;
+    let audioCtx = null;
+    let ultimoHashTabla = "";
+    let datosAnaliticaCache = null;
+
+    const histAccel = [];
+    const histGyro = [];
+
+    function mostrarToast(msg) {
+        const t = document.getElementById("toastBox");
+        t.textContent = msg;
+        t.classList.add("show");
+        setTimeout(() => t.classList.remove("show"), 2600);
+    }
+
+    function cambiarVista(vista) {
+        ["consola", "analitica", "config"].forEach(v => {
+            document.getElementById(`view-${v}`).classList.toggle("view-active", v === vista);
+            document.getElementById(`tabBtn-${v}`).classList.toggle("tab-active", v === vista);
+        });
+        if (vista === "analitica") {
+            cargarAnaliticaCompleta();
+        }
+    }
+
+    function setVelocidad(mult) {
+        velocidadMult = mult;
+        [1, 2, 5].forEach(m => {
+            document.getElementById(`spd-${m}`).classList.toggle("spd-on", m === mult);
+        });
+        mostrarToast(`Velocidad de simulación: ${mult}x`);
+    }
+
+    async function cargarConfiguracionInicial() {
+        try {
+            const resp = await fetch("/api/config");
+            const data = await resp.json();
+            if (data.geo) geoConfig = data.geo;
+            if (data.collar) {
+                document.getElementById("cfgNombre").value = data.collar.nombre_mascota;
+                document.getElementById("cfgRaza").value = data.collar.raza;
+                document.getElementById("cfgModoActuador").value = data.collar.modo_actuador;
+                document.getElementById("cfgPulso").value = data.collar.duracion_pulso_s;
+                document.getElementById("cfgPulsoVal").textContent = data.collar.duracion_pulso_s.toFixed(1) + " s";
+            }
+            if (data.umbral) {
+                const uPct = Math.round(data.umbral * 100);
+                document.getElementById("cfgUmbral").value = uPct;
+                document.getElementById("cfgUmbralVal").textContent = uPct + "%";
+            }
+        } catch (e) {}
+        cargarAnaliticaCompleta();
+    }
+
+    async function guardarConfiguracionCollar() {
+        const payload = {
+            nombre_mascota: document.getElementById("cfgNombre").value,
+            raza: document.getElementById("cfgRaza").value,
+            modo_actuador: document.getElementById("cfgModoActuador").value,
+            umbral_alerta: parseInt(document.getElementById("cfgUmbral").value, 10) / 100.0,
+            duracion_pulso_s: parseFloat(document.getElementById("cfgPulso").value)
+        };
+        const resp = await fetch("/api/collar_config", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+        });
+        const res = await resp.json();
+        if (res.ok) {
+            mostrarToast(`Configuración sincronizada con el collar de ${res.collar.nombre_mascota}`);
+        }
+    }
+
+    async function cargarAnaliticaCompleta() {
+        try {
+            const resp = await fetch("/api/analitica");
+            const data = await resp.json();
+            datosAnaliticaCache = data;
+
+            dibujarGraficaHoraria(data.distribucion_horaria || []);
+
+            if (data.metricas) {
+                document.getElementById("kpiExitoPatio").textContent = `${data.metricas.tasa_exito_patio_pct}%`;
+                document.getElementById("kpiTotalRows").textContent = data.metricas.total_muestras.toLocaleString();
+                document.getElementById("kpiPrecision").textContent = `${data.metricas.precision_pct}%`;
+            }
+
+            if (data.pesos) {
+                const p = data.pesos;
+                const items = [
+                    { label: "Probabilidad Base", val: p.p_base },
+                    { label: "Giros Circulares (Gyro-Z > 1.2 rad/s)", val: p.peso_giro_circular },
+                    { label: "Postura Detenida (STOPPED)", val: p.peso_stopped },
+                    { label: "Desaceleración Previa (< 0.30 m/s)", val: p.peso_baja_velocidad },
+                    { label: "Ubicación Interior Casa (OUTSIDE)", val: p.peso_fuera_zona },
+                    { label: "Caminata Exploratoria (WALKING)", val: p.peso_walking }
+                ];
+                document.getElementById("pesosContainer").innerHTML = items.map(it => `
+                    <div class="weight-bar-row">
+                        <div class="weight-bar-lbl mono">
+                            <span>${it.label}</span>
+                            <strong style="color:var(--signal-cyan);">+${Math.round(it.val * 100)}%</strong>
+                        </div>
+                        <div class="weight-bar-bg">
+                            <div class="weight-bar-in" style="width:${Math.min(100, it.val * 220)}%;"></div>
+                        </div>
+                    </div>
+                `).join("");
+            }
+
+            if (data.resumen_habitaciones) {
+                document.getElementById("tablaHabitaciones").innerHTML = data.resumen_habitaciones.map(h => `
+                    <tr class="mono">
+                        <td><strong>${h.habitacion}</strong></td>
+                        <td>${h.muestras}</td>
+                        <td style="color:#10b981;">${h.eventos_reales}</td>
+                        <td style="color:#fca5a5;">${h.alertas}</td>
+                    </tr>
+                `).join("");
+            }
+
+            if (data.resumen_actividades) {
+                document.getElementById("tablaActividades").innerHTML = data.resumen_actividades.map(a => `
+                    <tr class="mono">
+                        <td><strong>${a.activity}</strong></td>
+                        <td>${a.count}</td>
+                        <td style="color:#f59e0b;">${a.avg_gyro} rad/s</td>
+                        <td style="color:#38bdf8;">${a.avg_speed} m/s</td>
+                    </tr>
+                `).join("");
+            }
+
+            if (data.esquema_sql) {
+                const cols = data.esquema_sql.map(c => `${c.name} ${c.type}`).join(", ");
+                document.getElementById("schemaBox").textContent = `SQLite WAL (pawtrack.db) -> eventos (${cols})`;
+            }
+        } catch (e) {}
+    }
+
+    // Clic en el radar para enrutar por puerta
+    radarCanvas.addEventListener("click", async (e) => {
+        const rect = radarCanvas.getBoundingClientRect();
+        const clickX = (e.clientX - rect.left) * (radarCanvas.width / rect.width);
+        const clickY = (e.clientY - rect.top) * (radarCanvas.height / rect.height);
+
+        const padL = 34, padT = 24, padR = 16, padB = 16;
+        const plotW = radarCanvas.width - padL - padR;
+        const plotH = radarCanvas.height - padT - padB;
+        const escalaX = plotW / (geoConfig.lote_half_w * 2);
+        const escalaY = plotH / (geoConfig.lote_half_h * 2);
+        const cx = padL + plotW / 2;
+        const cy = padT + plotH / 2;
+
+        const xMetros = (clickX - cx) / escalaX;
+        const yMetros = (cy - clickY) / escalaY;
+
+        await fetch("/api/waypoint", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ x: xMetros, y: yMetros })
+        });
+        mostrarToast(`Ruta calculada hacia (${xMetros.toFixed(1)}m, ${yMetros.toFixed(1)}m)`);
+    });
+
+    function togglePausa() {
+        pausado = !pausado;
+        const btn = document.getElementById("btnPause");
+        btn.textContent = pausado ? "▶ Reanudar" : "⏸ Pausar";
+        btn.classList.toggle("btn-pause-on", pausado);
+        mostrarToast(pausado ? "Telemetría congelada" : "Telemetría reanudada");
+    }
+
+    function toggleFullscreen() {
+        if (!document.fullscreenElement) {
+            document.documentElement.requestFullscreen().catch(() => {});
+        } else {
+            document.exitFullscreen().catch(() => {});
+        }
+    }
+
+    async function toggleHeatmap() {
+        mostrarHeatmap = !mostrarHeatmap;
+        const btn = document.getElementById("btnHeatmap");
+        btn.textContent = mostrarHeatmap ? "Mapa Calor (14d): ON" : "Mapa Calor (14d): OFF";
+        btn.classList.toggle("btn-warn-on", mostrarHeatmap);
+
+        if (mostrarHeatmap) {
+            const resp = await fetch("/api/heatmap");
+            puntosHeatmap = await resp.json();
+        }
+    }
+
+    function toggleAudio() {
+        audioHabilitado = !audioHabilitado;
+        if (audioHabilitado && !audioCtx) {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        const btn = document.getElementById("btnAudio");
+        btn.textContent = audioHabilitado ? "Buzzer: ON" : "Buzzer: OFF";
+        btn.classList.toggle("btn-active", audioHabilitado);
+    }
+
+    function sonarBuzzerSuave() {
+        if (!audioHabilitado || !audioCtx) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(880, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.45);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.45);
+    }
+
+    async function cambiarModo(modo) {
+        await fetch(`/api/escenario/${modo}`, { method: "POST" });
+        if (pausado) togglePausa();
+        if (modo === "reset") mostrarToast("Simulación reiniciada");
+    }
+
+    async function enviarFeedback(id, valor) {
+        await fetch(`/api/feedback/${id}/${valor}`, { method: "POST" });
+        ultimoHashTabla = "";
+        mostrarToast(`Evento #${id} etiquetado (${valor === 1 ? "REAL" : "FALSO"})`);
+    }
+
+    async function recalibrarModelo() {
+        const resp = await fetch("/api/recalibrar", { method: "POST" });
+        const res = await resp.json();
+        if (res.ok) {
+            mostrarToast(`Recalibrado (${res.nuevos_ponderados} eventos en vivo con peso 15x)`);
+            cargarAnaliticaCompleta();
+        } else {
+            mostrarToast(res.mensaje || "No se pudo recalibrar");
+        }
+    }
+
+    function actualizarBotonesModo(modoActual) {
+        document.getElementById("btn-auto").classList.toggle("btn-active", modoActual === "auto");
+        document.getElementById("btn-casa_alerta").classList.toggle("mode-on", modoActual === "casa_alerta");
+        document.getElementById("btn-patio_ok").classList.toggle("mode-on", modoActual === "patio_ok");
+        document.getElementById("btn-gps_perdido").classList.toggle("btn-warn-on", modoActual === "gps_perdido");
+    }
+
+    function dibujarRadar() {
+        const w = radarCanvas.width;
+        const h = radarCanvas.height;
+        const padL = 34, padT = 24, padR = 16, padB = 16;
+        const plotW = w - padL - padR;
+        const plotH = h - padT - padB;
+
+        const loteW = geoConfig.lote_half_w * 2;
+        const loteH = geoConfig.lote_half_h * 2;
+        const escalaX = plotW / loteW;
+        const escalaY = plotH / loteH;
+
+        const cx = padL + plotW / 2;
+        const cy = padT + plotH / 2;
+
+        rCtx.clearRect(0, 0, w, h);
+
+        rCtx.fillStyle = "#64748b";
+        rCtx.font = "9px 'JetBrains Mono', monospace";
+        for (let m = -12; m <= 12; m += 4) {
+            const rx = cx + m * escalaX;
+            rCtx.fillText(`${m}m`, rx - 8, 14);
+        }
+        for (let m = -8; m <= 8; m += 4) {
+            const ry = cy - m * escalaY;
+            rCtx.fillText(`${m}m`, 4, ry + 3);
+        }
+
+        const enAlerta = estadoActual ? estadoActual.alerta_activa : false;
+        const prob = estadoActual ? estadoActual.probabilidad : 0.5;
+        const umbral = estadoActual ? estadoActual.umbral : 0.8;
+        const enCasa = estadoActual ? estadoActual.en_casa : false;
+        const sospechaAlta = enCasa && prob >= (umbral - 0.15) && !enAlerta;
+
+        // 1. PATIO EXTERIOR
+        rCtx.fillStyle = (!enCasa && prob >= umbral)
+            ? "rgba(16, 185, 129, 0.22)"
+            : "rgba(16, 185, 129, 0.08)";
+        rCtx.fillRect(padL, padT, plotW, plotH);
+
+        rCtx.strokeStyle = "rgba(16, 185, 129, 0.65)";
+        rCtx.lineWidth = 2;
+        rCtx.strokeRect(padL, padT, plotW, plotH);
+
+        rCtx.strokeStyle = "rgba(148, 163, 184, 0.08)";
+        rCtx.lineWidth = 1;
+        for (let m = -10; m <= 10; m += 2) {
+            const gx = cx + m * escalaX;
+            rCtx.beginPath(); rCtx.moveTo(gx, padT); rCtx.lineTo(gx, padT + plotH); rCtx.stroke();
+        }
+        for (let m = -8; m <= 8; m += 2) {
+            const gy = cy - m * escalaY;
+            rCtx.beginPath(); rCtx.moveTo(padL, gy); rCtx.lineTo(padL + plotW, gy); rCtx.stroke();
+        }
+
+        // 2. MAPA DE CALOR (14 DÍAS)
+        if (mostrarHeatmap && puntosHeatmap.length > 0) {
+            puntosHeatmap.forEach(pt => {
+                const hx = cx + pt.x * escalaX;
+                const hy = cy - pt.y * escalaY;
+                const gradHeat = rCtx.createRadialGradient(hx, hy, 1, hx, hy, 15);
+                if (pt.zone === "INSIDE") {
+                    gradHeat.addColorStop(0, "rgba(16, 185, 129, 0.26)");
+                    gradHeat.addColorStop(1, "rgba(16, 185, 129, 0)");
+                } else {
+                    gradHeat.addColorStop(0, "rgba(224, 109, 83, 0.28)");
+                    gradHeat.addColorStop(1, "rgba(224, 109, 83, 0)");
+                }
+                rCtx.fillStyle = gradHeat;
+                rCtx.beginPath();
+                rCtx.arc(hx, hy, 15, 0, Math.PI * 2);
+                rCtx.fill();
+            });
+        }
+
+        rCtx.fillStyle = "#6ee7b7";
+        rCtx.font = "bold 10px 'JetBrains Mono', monospace";
+        rCtx.fillText("PATIO / JARDÍN (ZONA PERMITIDA)", padL + 10, padT + 15);
+        rCtx.fillStyle = "rgba(148, 163, 184, 0.55)";
+        rCtx.fillText("N ▲", padL + plotW - 30, padT + 15);
+
+        // 3. CASA INTERIOR (PLANO CAD)
+        const casaW = (geoConfig.casa_half_w * 2) * escalaX;
+        const casaH = (geoConfig.casa_half_h * 2) * escalaY;
+        const casaX = cx - casaW / 2;
+        const casaY = cy - casaH / 2;
+
+        if (enAlerta) {
+            rCtx.fillStyle = "rgba(239, 68, 68, 0.24)";
+        } else if (sospechaAlta) {
+            rCtx.fillStyle = "rgba(245, 158, 11, 0.14)";
+        } else {
+            rCtx.fillStyle = "rgba(13, 19, 32, 0.78)";
+        }
+        rCtx.fillRect(casaX, casaY, casaW, casaH);
+
+        rCtx.strokeStyle = "rgba(148, 163, 184, 0.26)";
+        rCtx.lineWidth = 1.6;
+        rCtx.beginPath();
+        rCtx.moveTo(cx, casaY); rCtx.lineTo(cx, casaY + 26);
+        rCtx.moveTo(cx, casaY + 48); rCtx.lineTo(cx, cy + 22);
+        rCtx.moveTo(cx, cy + 44); rCtx.lineTo(cx, casaY + casaH);
+        rCtx.moveTo(casaX, cy); rCtx.lineTo(casaX + 28, cy);
+        rCtx.moveTo(casaX + 52, cy); rCtx.lineTo(casaX + casaW, cy);
+        rCtx.stroke();
+
+        rCtx.strokeStyle = "rgba(148, 163, 184, 0.13)";
+        rCtx.strokeRect(casaX + 12, casaY + 30, 44, 17);
+        rCtx.strokeRect(cx + 24, casaY + 32, 40, 22);
+        rCtx.strokeRect(casaX + 14, cy + 30, 42, 30);
+
+        rCtx.strokeStyle = enAlerta ? "#ef4444" : (sospechaAlta ? "#f59e0b" : "#64748b");
+        rCtx.lineWidth = enAlerta ? 2.5 : 1.8;
+        rCtx.strokeRect(casaX, casaY, casaW, casaH);
+        rCtx.strokeRect(casaX + 3, casaY + 3, casaW - 6, casaH - 6);
+
+        const puertaPixH = (geoConfig.puerta_half_ancho * 2) * escalaY;
+        rCtx.fillStyle = "#38bdf8";
+        rCtx.fillRect(casaX + casaW - 2, cy - puertaPixH / 2, 6, puertaPixH);
+        rCtx.fillStyle = "#bae6fd";
+        rCtx.font = "bold 9px 'JetBrains Mono', monospace";
+        rCtx.fillText("PUERTA PATIO", casaX + casaW + 8, cy + 3);
+
+        rCtx.fillStyle = enAlerta ? "#fecaca" : (sospechaAlta ? "#fde68a" : "#cbd5e1");
+        rCtx.font = "bold 10px 'JetBrains Mono', monospace";
+        rCtx.fillText(
+            enAlerta ? `CASA — ¡ALERTA P >= ${Math.round(umbral * 100)}%!` : "CASA (INTERIOR MONITOREADO)",
+            casaX + 6,
+            casaY - 6
+        );
+
+        rCtx.fillStyle = "rgba(148, 163, 184, 0.65)";
+        rCtx.font = "9px 'JetBrains Mono', monospace";
+        rCtx.fillText("SALA", casaX + 10, casaY + 18);
+        rCtx.fillText("COMEDOR / COCINA", cx + 10, casaY + 18);
+        rCtx.fillText("RECÁMARA", casaX + 10, cy + 18);
+        rCtx.fillText("ESTANCIA", cx + 10, cy + 18);
+
+        if (!pausado) {
+            scanPosX = (scanPosX + 2.0) % plotW;
+        }
+        const scanAbsX = padL + scanPosX;
+        const grad = rCtx.createLinearGradient(scanAbsX - 38, 0, scanAbsX, 0);
+        grad.addColorStop(0, "rgba(56, 189, 248, 0.0)");
+        grad.addColorStop(1, "rgba(56, 189, 248, 0.11)");
+        rCtx.fillStyle = grad;
+        rCtx.fillRect(Math.max(padL, scanAbsX - 38), padT, Math.min(38, scanPosX), plotH);
+
+        if (estadoActual && estadoActual.waypoints && estadoActual.waypoints.length > 0) {
+            rCtx.strokeStyle = "rgba(224, 109, 83, 0.75)";
+            rCtx.setLineDash([4, 4]);
+            rCtx.lineWidth = 1.5;
+            rCtx.beginPath();
+            rCtx.moveTo(cx + estadoActual.x_metros * escalaX, cy - estadoActual.y_metros * escalaY);
+            estadoActual.waypoints.forEach(wp => {
+                rCtx.lineTo(cx + wp.x * escalaX, cy - wp.y * escalaY);
+            });
+            rCtx.stroke();
+            rCtx.setLineDash([]);
+
+            const ultimoWp = estadoActual.waypoints[estadoActual.waypoints.length - 1];
+            const tx = cx + ultimoWp.x * escalaX;
+            const ty = cy - ultimoWp.y * escalaY;
+            rCtx.strokeStyle = "#e06d53";
+            rCtx.beginPath();
+            rCtx.arc(tx, ty, 6, 0, Math.PI * 2);
+            rCtx.stroke();
+        }
+
+        if (estadoActual) {
+            const trail = estadoActual.trail || [];
+            if (trail.length > 1) {
+                rCtx.strokeStyle = "rgba(56, 189, 248, 0.58)";
+                rCtx.lineWidth = 1.8;
+                rCtx.beginPath();
+                trail.forEach((pt, idx) => {
+                    const px = cx + pt.x * escalaX;
+                    const py = cy - pt.y * escalaY;
+                    if (idx === 0) rCtx.moveTo(px, py);
+                    else rCtx.lineTo(px, py);
+                });
+                rCtx.stroke();
+            }
+
+            const dogX = cx + estadoActual.x_metros * escalaX;
+            const dogY = cy - estadoActual.y_metros * escalaY;
+
+            if (!estadoActual.gps_fix) {
+                const radUnc = estadoActual.incertidumbre_m * escalaX;
+                rCtx.strokeStyle = "rgba(245, 158, 11, 0.7)";
+                rCtx.fillStyle = "rgba(245, 158, 11, 0.10)";
+                rCtx.setLineDash([4, 3]);
+                rCtx.beginPath();
+                rCtx.arc(dogX, dogY, radUnc, 0, Math.PI * 2);
+                rCtx.fill();
+                rCtx.stroke();
+                rCtx.setLineDash([]);
+            }
+
+            let colorPunto = "#38bdf8";
+            let colorOnda = "rgba(56, 189, 248, 0.25)";
+            let textoEstado = "NORMAL";
+
+            if (enAlerta) {
+                colorPunto = "#ef4444";
+                colorOnda = "rgba(239, 68, 68, 0.45)";
+                textoEstado = "¡ALERTA!";
+            } else if (!enCasa) {
+                colorPunto = "#10b981";
+                colorOnda = "rgba(16, 185, 129, 0.28)";
+                textoEstado = prob >= umbral ? "PATIO OK" : "PATIO";
+            } else if (sospechaAlta) {
+                colorPunto = "#f59e0b";
+                colorOnda = "rgba(245, 158, 11, 0.35)";
+                textoEstado = "ANALIZANDO...";
+            }
+
+            if (!pausado) {
+                pulsoFase = (pulsoFase + 0.10) % (Math.PI * 2);
+            }
+            const radioOnda = 11 + Math.sin(pulsoFase) * 8;
+
+            rCtx.beginPath();
+            rCtx.arc(dogX, dogY, enAlerta ? radioOnda + 9 : radioOnda, 0, Math.PI * 2);
+            rCtx.fillStyle = colorOnda;
+            rCtx.fill();
+
+            const headAngle = estadoActual.heading || 0;
+            const hx = dogX + Math.cos(headAngle) * 16;
+            const hy = dogY - Math.sin(headAngle) * 16;
+            rCtx.strokeStyle = "#ffffff";
+            rCtx.lineWidth = 2;
+            rCtx.beginPath();
+            rCtx.moveTo(dogX, dogY);
+            rCtx.lineTo(hx, hy);
+            rCtx.stroke();
+
+            const parpadeoVisible = !enAlerta || (Math.sin(pulsoFase * 2) > -0.3);
+            if (parpadeoVisible) {
+                rCtx.beginPath();
+                rCtx.arc(dogX, dogY, enAlerta ? 8 : 6.2, 0, Math.PI * 2);
+                rCtx.fillStyle = colorPunto;
+                rCtx.fill();
+                rCtx.strokeStyle = "#ffffff";
+                rCtx.lineWidth = 2;
+                rCtx.stroke();
+            }
+
+            rCtx.fillStyle = "#ffffff";
+            rCtx.font = "bold 10px 'JetBrains Mono', monospace";
+            rCtx.fillText(textoEstado, dogX + 12, dogY - 8);
+        }
+
+        requestAnimationFrame(dibujarRadar);
+    }
+
+    function dibujarGraficaIMU() {
+        const w = imuCanvas.width;
+        const h = imuCanvas.height;
+        const padL = 32, padB = 14, padT = 12, padR = 10;
+        const plotW = w - padL - padR;
+        const plotH = h - padT - padB;
+
+        iCtx.clearRect(0, 0, w, h);
+
+        iCtx.fillStyle = "#64748b";
+        iCtx.font = "9px 'JetBrains Mono', monospace";
+        [0.0, 1.2, 2.5].forEach(val => {
+            const y = padT + plotH - (val / 2.8) * plotH;
+            iCtx.fillText(val.toFixed(1), 4, y + 3);
+            iCtx.strokeStyle = "rgba(148, 163, 184, 0.10)";
+            iCtx.beginPath();
+            iCtx.moveTo(padL, y);
+            iCtx.lineTo(w - padR, y);
+            iCtx.stroke();
+        });
+
+        const yUmbral = padT + plotH - (1.2 / 2.8) * plotH;
+        iCtx.strokeStyle = "rgba(239, 68, 68, 0.55)";
+        iCtx.setLineDash([4, 4]);
+        iCtx.beginPath();
+        iCtx.moveTo(padL, yUmbral);
+        iCtx.lineTo(w - padR, yUmbral);
+        iCtx.stroke();
+        iCtx.setLineDash([]);
+        iCtx.fillStyle = "#fca5a5";
+        iCtx.fillText("Umbral Giro (1.2)", w - 102, yUmbral - 3);
+
+        function trazarConDegradado(datos, strokeColor, fillTop) {
+            if (datos.length < 2) return;
+            iCtx.beginPath();
+            datos.forEach((val, idx) => {
+                const x = padL + (idx / 59) * plotW;
+                const y = padT + plotH - (Math.min(val, 2.8) / 2.8) * plotH;
+                if (idx === 0) iCtx.moveTo(x, y);
+                else iCtx.lineTo(x, y);
+            });
+            iCtx.strokeStyle = strokeColor;
+            iCtx.lineWidth = 2;
+            iCtx.stroke();
+
+            iCtx.lineTo(padL + ((datos.length - 1) / 59) * plotW, padT + plotH);
+            iCtx.lineTo(padL, padT + plotH);
+            iCtx.closePath();
+            const grad = iCtx.createLinearGradient(0, padT, 0, padT + plotH);
+            grad.addColorStop(0, fillTop);
+            grad.addColorStop(1, "rgba(0,0,0,0)");
+            iCtx.fillStyle = grad;
+            iCtx.fill();
+        }
+
+        trazarConDegradado(histAccel, "#38bdf8", "rgba(56, 189, 248, 0.18)");
+        trazarConDegradado(histGyro, "#f59e0b", "rgba(245, 158, 11, 0.22)");
+
+        iCtx.fillStyle = "#38bdf8";
+        iCtx.fillText("■ Acel (g)", padL + 6, 11);
+        iCtx.fillStyle = "#f59e0b";
+        iCtx.fillText("■ Giro Z (rad/s)", padL + 72, 11);
+    }
+
+    function dibujarGraficaHoraria(datos) {
+        const w = hourlyCanvas.width;
+        const h = hourlyCanvas.height;
+        const padL = 30, padB = 24, padT = 18, padR = 12;
+        const plotW = w - padL - padR;
+        const plotH = h - padT - padB;
+
+        hCtx.clearRect(0, 0, w, h);
+        if (!datos || datos.length === 0) return;
+
+        const maxVal = Math.max(...datos.map(d => d.eventos), 5);
+        const barW = (plotW / datos.length) - 5;
+
+        datos.forEach((item, idx) => {
+            const x = padL + idx * (plotW / datos.length) + 2.5;
+            const barH = (item.eventos / maxVal) * plotH;
+            const y = padT + plotH - barH;
+
+            hCtx.fillStyle = item.eventos >= maxVal * 0.75 ? "#e06d53" : "#38bdf8";
+            hCtx.fillRect(x, y, barW, barH);
+
+            hCtx.fillStyle = "#cbd5e1";
+            hCtx.font = "8px 'JetBrains Mono', monospace";
+            if (item.eventos > 0) {
+                hCtx.fillText(item.eventos, x + 2, y - 4);
+            }
+
+            if (idx % 2 === 0) {
+                hCtx.fillStyle = "#64748b";
+                hCtx.fillText(item.hora, x - 2, h - 7);
+            }
+        });
+    }
+
+    async function cicloTelemetria() {
+        try {
+            if (!pausado) {
+                const resp = await fetch("/api/estado");
+                const data = await resp.json();
+                estadoActual = data;
+
+                actualizarBotonesModo(data.modo);
+
+                const pct = Math.round(data.probabilidad * 100);
+                const uPct = Math.round(data.umbral * 100);
+                const petName = (data.collar_config && data.collar_config.nombre_mascota) ? data.collar_config.nombre_mascota : "Max";
+
+                document.getElementById("petBadgeHeader").textContent = `MASCOTA: ${petName.toUpperCase()}`;
+                document.getElementById("lblUmbral").textContent = `${uPct}%`;
+                document.getElementById("barCutLine").style.left = `${uPct}%`;
+
+                document.getElementById("coordText").textContent = `${data.latitude.toFixed(6)}, ${data.longitude.toFixed(6)}`;
+                document.getElementById("roomHeaderBadge").textContent = data.habitacion;
+                document.getElementById("roomHeaderBadge").style.color = data.en_casa
+                    ? (data.alerta_activa ? "#ef4444" : "#38bdf8")
+                    : "#10b981";
+
+                document.getElementById("probText").textContent = `${pct}%`;
+                document.getElementById("probFill").style.width = `${pct}%`;
+                document.getElementById("distText").textContent = data.distancia_patio_m === 0
+                    ? "0.00 m (Patio)"
+                    : `${data.distancia_patio_m.toFixed(2)} m`;
+                document.getElementById("accelText").textContent = `${data.accel_mag.toFixed(2)}g`;
+                document.getElementById("gyroText").textContent = `${data.gyro_z.toFixed(2)}rad/s`;
+                document.getElementById("batStatus").textContent = `${data.bateria}% (~${data.autonomia_horas}h)`;
+                document.getElementById("currentDraw").textContent = `${data.corriente_ma} mA • ${data.voltaje_v}V`;
+                document.getElementById("kpiAutonomia").textContent = `${data.autonomia_horas} hrs`;
+
+                document.getElementById("pipeLoc").textContent = data.gps_fix ? "GPS + IMU" : "DEAD RECKONING";
+                document.getElementById("pipeAct").textContent = data.activity;
+                document.getElementById("pipeProb").textContent = `${pct}%`;
+                document.getElementById("pipeDec").textContent = data.alerta_activa
+                    ? `PULSO ${data.collar_config.duracion_pulso_s}s`
+                    : (data.zone === "INSIDE" ? "PERMITIDO" : "MONITOREO");
+                document.getElementById("pipeDecBox").className = data.alerta_activa ? "pipe-step alert-step" : "pipe-step active-step";
+
+                const gpsEl = document.getElementById("gpsStatus");
+                gpsEl.textContent = data.gps_fix ? "NEO-6M FIX" : `DR ±${data.incertidumbre_m}m`;
+                gpsEl.style.color = data.gps_fix ? "#10b981" : "#f59e0b";
+
+                const zonePill = document.getElementById("zonePill");
+                zonePill.textContent = data.habitacion;
+                zonePill.style.color = data.zone === "INSIDE" ? "#10b981" : (data.alerta_activa ? "#ef4444" : "#38bdf8");
+
+                document.getElementById("seq1").classList.toggle("seq-on", data.en_casa);
+                document.getElementById("seq2").classList.toggle("seq-on", data.gyro_z > 1.2);
+                document.getElementById("seq3").classList.toggle("seq-on", data.activity === "STOPPED" && data.fase_fisiologica === 2);
+
+                document.getElementById("chipsDesglose").innerHTML = Object.entries(data.desglose)
+                    .map(([k, v]) => `<span class="weight-chip">${k}: +${v}%</span>`)
+                    .join("");
+
+                document.getElementById("oledScreen").innerHTML = `
+                    PET: ${petName.toUpperCase()} | ${data.bateria}%<br>
+                    Room: ${data.habitacion}<br>
+                    Act: ${data.activity} (${data.speed_mps}m/s)<br>
+                    Prob: ${pct}% ${data.alerta_activa ? "[ALERT]" : "[" + data.zone + "]"}
+                `;
+
+                const motorEl = document.getElementById("coinMotor");
+                const motorLbl = document.getElementById("motorLabel");
+                const motorSub = document.getElementById("motorSubLabel");
+                motorSub.textContent = `${data.collar_config.modo_actuador} (${data.collar_config.duracion_pulso_s}s)`;
+
+                if (data.alerta_activa) {
+                    motorEl.classList.add("vibrating");
+                    motorLbl.textContent = "Vibrador: ACTIVO";
+                    motorLbl.style.color = "#ef4444";
+                } else {
+                    motorEl.classList.remove("vibrating");
+                    motorLbl.textContent = "Vibrador: REPOSO";
+                    motorLbl.style.color = "#f1f5f9";
+                }
+
+                const banner = document.getElementById("alertBanner");
+                banner.className = "status-strip";
+                if (data.alerta_activa) {
+                    banner.classList.add("alert-casa");
+                    banner.textContent = `ALERTA EDUCATIVA PARA ${petName.toUpperCase()} EN ${data.habitacion} — Patrón >= ${uPct}%`;
+                    if (data.alerta_nueva && data.collar_config.modo_actuador === "VIBRACION + BUZZER") {
+                        sonarBuzzerSuave();
+                    }
+                } else if (pct >= uPct && data.zone === "INSIDE") {
+                    banner.classList.add("ok-patio");
+                    banner.textContent = `COMPORTAMIENTO CORRECTO DE ${petName.toUpperCase()} EN ${data.habitacion} — Sin alerta`;
+                } else if (data.en_casa && pct >= (uPct - 15)) {
+                    banner.classList.add("warn-casa");
+                    banner.textContent = `ANALIZANDO SECUENCIA EN ${data.habitacion} — Giros olfativos detectados`;
+                } else {
+                    banner.textContent = `MONITOREO ACTIVO (${data.habitacion}) — ${petName} en actividad cotidiana`;
+                }
+
+                histAccel.push(data.accel_mag);
+                histGyro.push(data.gyro_z);
+                if (histAccel.length > 60) histAccel.shift();
+                if (histGyro.length > 60) histGyro.shift();
+                dibujarGraficaIMU();
+
+                const m = data.metricas_2_semanas;
+                if (m) {
+                    document.getElementById("mMuestras").textContent = m.total_muestras.toLocaleString();
+                    document.getElementById("mAcc").textContent = `${m.accuracy_pct}%`;
+                    document.getElementById("mPrec").textContent = `${m.precision_pct}%`;
+                    if (m.matriz_confusion) {
+                        document.getElementById("cmVp").textContent = m.matriz_confusion.vp;
+                        document.getElementById("cmFp").textContent = m.matriz_confusion.fp;
+                        document.getElementById("cmFn").textContent = m.matriz_confusion.fn;
+                        document.getElementById("cmVn").textContent = m.matriz_confusion.vn;
+                    }
+                }
+
+                const nuevoHash = JSON.stringify(data.ultimos_eventos.map(e => [e.id, e.result]));
+                if (nuevoHash !== ultimoHashTabla) {
+                    ultimoHashTabla = nuevoHash;
+                    document.getElementById("tablaEventos").innerHTML = data.ultimos_eventos.map(ev => `
+                        <tr class="mono">
+                            <td>#${ev.id}</td>
+                            <td>${ev.timestamp.split(" ")[1] || ev.timestamp}</td>
+                            <td style="color:${ev.zone === 'INSIDE' ? '#10b981' : '#93c5fd'}; font-weight:700;">
+                                ${ev.habitacion}
+                            </td>
+                            <td>${ev.activity}</td>
+                            <td><strong>${Math.round(ev.probability * 100)}%</strong></td>
+                            <td>${ev.alert ? '<span style="color:#fca5a5; font-weight:700;">PULSO</span>' : '—'}</td>
+                            <td>
+                                <button class="fb-btn ${ev.result === 1 ? 'fb-yes-active' : ''}" onclick="enviarFeedback(${ev.id}, 1)">✔</button>
+                                <button class="fb-btn ${ev.result === 0 ? 'fb-no-active' : ''}" onclick="enviarFeedback(${ev.id}, 0)">✖</button>
+                            </td>
+                        </tr>
+                    `).join("");
+                }
+            }
+        } catch (err) {
+            console.error("Error de telemetría:", err);
+        } finally {
+            const delayMs = Math.round(500 / velocidadMult);
+            setTimeout(cicloTelemetria, delayMs);
+        }
+    }
+
+    cargarConfiguracionInicial();
+    dibujarRadar();
+    cicloTelemetria();
+</script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+{
+    "p_base": 0.42,
+    "peso_walking": 0.06,
+    "peso_stopped": 0.12,
+    "peso_giro_circular": 0.22,
+    "peso_baja_velocidad": 0.08,
+    "peso_fuera_zona": 0.08,
+    "umbral_alerta": 0.8,
+    "metricas_entrenamiento": {
+        "dias_registrados": 14,
+        "total_muestras": 2520,
+        "eventos_positivos_reales": 539,
+        "accuracy_pct": 99.7,
+        "precision_pct": 98.5,
+        "recall_pct": 100.0,
+        "tasa_falsos_positivos_pct": 0.4
+    }
+}
